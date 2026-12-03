@@ -85,13 +85,13 @@ Los workers son procesos dedicados y escalables, pero inicialmente pueden compar
 
 Workflows solicita operaciones mediante use-cases/servicios autorizados del dominio propietario. No escribe directamente colecciones ajenas para ejecutar acciones.
 
-### 3.3 Integración con WAB-81
+### 3.3 Frontera de integración: InvokeAgentInstance
 
-La acción `InvokeAgentInstance` debe invocar el runtime de AgentInstance existente. No debe duplicar prompts, contexto, tools, admission, ExecutionControl ni ExecutionEngine dentro de Workflows.
+La acción `InvokeAgentInstance` solicita una ejecución de `AgentInstance` mediante el contrato público disponible del runtime propietario. Workflows no implementa ni replica la lógica interna de ejecución IA; sólo prepara los parámetros de invocación permitidos y procesa el resultado contractual.
 
-La acción puede esperar un resultado de ejecución mediante una correlación durable. El run del workflow y la AgentExecution son entidades distintas, con lifecycle y autoridad propios.
+La acción puede esperar un resultado mediante correlación durable. El `WorkflowRun` y la ejecución de agente son entidades distintas, con lifecycle y autoridad propios. Workflows conserva la correlación y su estado de espera; el runtime de agente conserva la autoridad sobre su ejecución.
 
-El takeover humano debe emitirse como evento CRM y quedar sujeto a una política del workflow: pausar, cancelar o continuar con acciones no conversacionales. Cancelar un WorkflowRun no implica que una AgentExecution ya admitida haya sido cancelada; cualquier interrupción se solicita a través de ExecutionControl.
+El takeover humano se representa mediante un evento CRM y se resuelve según una política del workflow: pausar, detener o continuar con acciones no conversacionales. Cancelar un `WorkflowRun` no cancela automáticamente una ejecución externa ya iniciada. Si el contrato del runtime expone una solicitud de interrupción, Workflows puede solicitarla y tratar su resultado de forma independiente; no asume ni implementa el mecanismo interno.
 
 ## 4. Arquitectura lógica
 
@@ -165,7 +165,7 @@ interface WabyDomainEvent<TPayload> {
 }
 ```
 
-El envelope es propuesta conceptual; antes de implementación debe reconciliarse con los envelopes, Outbox e Inbox físicos ya existentes en CRM y con los contratos de WAB-81. No crear un segundo envelope incompatible si existe uno neutral que pueda reutilizarse.
+El envelope es propuesta conceptual; antes de implementación debe reconciliarse con los envelopes, Outbox e Inbox físicos ya existentes en CRM. No crear un segundo envelope incompatible si existe uno neutral que pueda reutilizarse.
 
 ### 5.3 Eventos iniciales candidatos
 
@@ -464,7 +464,7 @@ La construcción del Canvas comienza después de demostrar el runtime mínimo y 
 
 - Inspeccionar Outbox/Inbox, RabbitMQ topology, workers, Mongo transactions y patrones de lease en CRM.
 - Confirmar los eventos CRM existentes y cuáles requieren Outbox nuevo.
-- Definir envelope y routing keys sin duplicar contratos de WAB-81.
+- Definir envelope y routing keys sin duplicar contratos event-driven existentes en CRM.
 - Definir límites de Workflows y boundaries de acciones.
 - Cerrar política de concurrencia, versionado y cancelación.
 
@@ -565,10 +565,9 @@ Estas cuestiones requieren inspección de implementación y/o aprobación antes 
 ## 18. Referencias y trazabilidad
 
 - Documento fuente inicial: *Documento de arquitectura y plan de implementación de Workflows* aportado en la conversación (stack, modelo de datos, Step Runner y fases).
-- Arquitectura Waby: CRM es autoridad de ContactAssignment/EvAssigned y AgentInstance; AI Service ejecuta mediante Admission/ExecutionEngine conforme a WAB-81.
-- [WAB-81 — Runtime y composición de contexto](https://linear.app/waby/issue/WAB-81/fase-5-runtime-y-composicion-de-contexto).
+- Frontera de dominio: CRM conserva la autoridad de ContactAssignment/EvAssigned. La invocación de AgentInstance se realiza mediante el contrato público de su runtime; Workflows no depende del plan interno del proyecto Agents.
 - [Repositorio documental canónico](https://github.com/sinies7ro/waby-docs).
 
-No se ha creado una issue de Linear ni se ha iniciado implementación. La propuesta debe revisarse y, cuando sea aprobada, registrarse en Linear antes de iniciar el trabajo de código.
+La revisión y aprobación de esta propuesta está registrada en [WAB-130](https://linear.app/waby/issue/WAB-130/workflows-crm-revisar-y-aprobar-propuesta-arquitectonica-event-driven). La issue corresponde a la revisión arquitectónica; no implica autorización para iniciar implementación.
 
 ---
