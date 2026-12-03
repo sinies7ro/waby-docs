@@ -33,6 +33,9 @@ projects/
     plans/
   platform-admin/
     README.md
+  workflows/
+    README.md
+    arquitectura-workflows-event-driven.md
 templates/
 ```
 
