@@ -3,6 +3,8 @@
 > **Estado:** Propuesta arquitectónica para revisión. Las nueve decisiones de la sección 2 fueron aceptadas por el usuario como dirección arquitectónica. El resto del documento desarrolla recomendaciones técnicas que todavía no constituyen contratos aprobados ni autorización de implementación.
 >
 > **Alcance:** Motor propio de automatización del dominio CRM de Waby. No define un motor genérico de orquestación para todos los servicios de Waby ni reemplaza las autoridades existentes.
+>
+> **Nota de estado (28/12/2026):** el motor de Workflows ya está implementado en el repo `crm` (MVP `conversation.closed`, `conversation.assigned` como acción y `conversation.assign`; ver `crm/docs/plans/workflows-plan-implementacion.md` y `crm/docs/business/workflows.md`). Además se implementó el disparador `conversation.opened` con el filtro opcional `openedBy` (`contact` / `user` / `agent` / `business`), contrato en `crm/docs/plans/workflows-conversation-opened.md`. Los nombres de routing key de esta propuesta (prefijo `crm.`) son candidatos: el contrato físico en `crm` usa el tipo sin prefijo (`conversation.closed`, `conversation.opened`, `conversation.assigned`) sobre el exchange `crm.domain.events`. Los demás eventos de §5.3 siguen sin implementar.
 
 ## 1. Objetivo y modelo operativo
 

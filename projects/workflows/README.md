@@ -10,4 +10,4 @@ Propuesta de arquitectura para un motor de automatización propio del dominio CR
 
 Las decisiones de dirección aceptadas se resumen en el documento principal. Los contratos físicos y detalles de implementación permanecen propuestos hasta reconciliarse con el código actual de CRM y aprobarse en Linear.
 
-No se ha creado una issue de implementación ni se ha modificado código de producción.
+El MVP del motor y el disparador `conversation.opened` ya están implementados en el repo `crm`; el detalle del contrato físico vive en `crm/docs/business/workflows.md`, `crm/docs/plans/workflows-plan-implementacion.md` y `crm/docs/plans/workflows-conversation-opened.md` (actualizado 28/12/2026).
